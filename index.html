@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ครบรอบ 3 เดือน 🎀</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:      #F2668B;
+      --blush:     #FAD4E0;
+      --petal:     #FDE8F0;
+      --cream:     #FFF5F8;
+      --deep:      #C1446A;
+      --gold:      #F0C674;
+      --text:      #4A1C30;
+      --muted:     #A06080;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--cream);
+      font-family: 'Mitr', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ===== CONFETTI ===== */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    #confetti-canvas.active { opacity: 1; }
+
+    /* ===== SCENE ===== */
+    .scene {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* ===== GIFT BOX ===== */
+    #gift-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hint-text {
+      font-size: 0.95rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    .gift-wrap {
+      position: relative;
+      width: 200px;
+      height: 200px;
+    }
+
+    /* Box body */
+    .gift-body {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200px;
+      height: 130px;
+      background: linear-gradient(135deg, var(--rose) 0%, var(--deep) 100%);
+      border-radius: 8px 8px 16px 16px;
+      box-shadow: 0 12px 40px rgba(194, 68, 106, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .gift-body::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 26px;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.25);
+      border-radius: 4px;
+    }
+    .gift-body-shine {
+      position: absolute;
+      top: 10px; left: 14px;
+      width: 40px; height: 12px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 50%;
+      transform: rotate(-15deg);
+    }
+
+    /* Box lid */
+    .gift-lid {
+      position: absolute;
+      top: 44px;
+      left: -6px;
+      width: 212px;
+      height: 44px;
+      background: linear-gradient(135deg, #e8557a 0%, #b83461 100%);
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(194, 68, 106, 0.3);
+      transform-origin: center top;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+    .gift-lid::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 26px;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.2);
+      border-radius: 3px;
+    }
+
+    /* Ribbon bow */
+    .bow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 44px;
+      z-index: 3;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
+    }
+    .bow-left, .bow-right {
+      position: absolute;
+      top: 4px;
+      width: 36px;
+      height: 30px;
+      background: var(--gold);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: inset 0 -4px 8px rgba(0,0,0,0.1);
+    }
+    .bow-left  { left: 2px;  transform: rotate(-30deg); transform-origin: right center; }
+    .bow-right { right: 2px; transform: rotate(30deg);  transform-origin: left center; }
+    .bow-knot {
+      position: absolute;
+      top: 12px; left: 50%;
+      transform: translateX(-50%);
+      width: 18px; height: 18px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      z-index: 4;
+    }
+    .ribbon-v {
+      position: absolute;
+      top: 44px; left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 130px;
+      background: rgba(255,220,100,0.45);
+      border-radius: 3px;
+      z-index: 1;
+    }
+
+    /* Open state */
+    .gift-wrap.opened .gift-lid {
+      transform: rotate(-110deg) translateX(-30px) translateY(-20px);
+    }
+    .gift-wrap.opened .bow {
+      transform: translateX(-50%) rotate(-110deg) translateX(-30px) translateY(-20px);
+      opacity: 0;
+    }
+
+    /* Heart burst */
+    .hearts {
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .heart-particle {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0;
+      animation: floatHeart 1.4s ease-out forwards;
+      animation-play-state: paused;
+    }
+    .hearts.burst .heart-particle {
+      animation-play-state: running;
+    }
+    @keyframes floatHeart {
+      0%   { opacity: 1; transform: translate(var(--tx0), 0) scale(0.5); }
+      60%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx1), var(--ty1)) scale(1.2); }
+    }
+
+    /* ===== MESSAGE CARD ===== */
+    #message-card {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(30px) scale(0.96);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    #message-card.visible {
+      display: flex;
+    }
+    #message-card.shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .card-inner {
+      background: white;
+      border-radius: 28px;
+      padding: 42px 36px 38px;
+      box-shadow:
+        0 4px 0 var(--blush),
+        0 16px 60px rgba(242, 102, 139, 0.18);
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+    .card-inner::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, var(--petal) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .card-inner::after {
+      content: '';
+      position: absolute;
+      bottom: -50px; left: -50px;
+      width: 130px; height: 130px;
+      background: radial-gradient(circle, var(--blush) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .milestone-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--rose), var(--deep));
+      color: white;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(194, 68, 106, 0.3);
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 2rem;
+      color: var(--deep);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .heart-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px auto;
+      color: var(--rose);
+    }
+    .heart-divider::before,
+    .heart-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--blush));
+    }
+    .heart-divider::after {
+      background: linear-gradient(to left, transparent, var(--blush));
+    }
+
+    .card-body {
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--text);
+      position: relative;
+      z-index: 1;
+    }
+    .card-body .highlight {
+      color: var(--deep);
+      font-weight: 500;
+    }
+
+    .signature-wrap {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--blush);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .sig-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .sig-name {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--rose);
+    }
+
+    /* floating petals bg */
+    .petal-bg {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      font-size: 1.1rem;
+      opacity: 0.12;
+      animation: driftPetal linear infinite;
+    }
+    @keyframes driftPetal {
+      0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.15; }
+      90%  { opacity: 0.12; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .gift-wrap { width: 160px; height: 164px; }
+      .gift-body { width: 160px; height: 106px; }
+      .gift-lid  { top: 36px; left: -5px; width: 170px; height: 36px; }
+      .ribbon-v  { height: 106px; }
+      .bow       { top: 0; width: 66px; height: 36px; }
+      .card-inner { padding: 32px 22px 28px; }
+      .card-title { font-size: 1.6rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hint-text, .petal { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating petals background -->
+<div class="petal-bg" id="petalBg"></div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+<div class="scene">
+
+  <!-- GIFT BOX STAGE -->
+  <div id="gift-stage" onclick="openGift()" title="แตะเพื่อเปิด">
+    <p class="hint-text">✨ แตะเพื่อเปิดของขวัญ ✨</p>
+    <div class="gift-wrap" id="giftWrap">
+      <!-- Ribbon vertical -->
+      <div class="ribbon-v"></div>
+      <!-- Lid -->
+      <div class="gift-lid"></div>
+      <!-- Bow -->
+      <div class="bow">
+        <div class="bow-left"></div>
+        <div class="bow-right"></div>
+        <div class="bow-knot"></div>
+      </div>
+      <!-- Body -->
+      <div class="gift-body">
+        <div class="gift-body-shine"></div>
+      </div>
+      <!-- Hearts burst container -->
+      <div class="hearts" id="hearts"></div>
+    </div>
+  </div>
+
+  <!-- MESSAGE CARD -->
+  <div id="message-card">
+    <div class="card-inner">
+      <div class="milestone-badge">🎀 3 เดือนแล้วนะ 🎀</div>
+      <h1 class="card-title">ถึงเธอคนพิเศษ</h1>
+
+      <div class="heart-divider">💕</div>
+
+      <p class="card-body">
+        <span class="highlight">สุขสันต์วันครบรอบสามเดือนนะคะ</span> 🎀<br /><br />
+
+        วันนี้เป็นวันที่เค้ารู้สึกดีมากเลยนะ<br />
+        ที่ยังอยู่กับเธอถึงตอนนี้<br />
+        แล้วก็หวังว่าจะอยู่แบบนี้กันอีกต่อไปอีกนานเลยนะคะ 🩷<br /><br />
+
+        เค้ารักเธอมากเลยนะ&nbsp;<span class="highlight">รักเหมือนวันแรกเลย</span><br />
+        อาจมีทะเลาะกันเยอะบ้าง<br />
+        แต่ไม่เคยรักน้อยลงเลย<br /><br />
+
+        เค้าก็แค่อยากบอกเธอนะคะ<br />
+        ว่า<span class="highlight">เค้ารักเธอที่สุดเลยนะคะ</span><br /><br />
+
+        หลังจากนี้ก็จับมือเค้าแล้วอยู่ด้วยกันอีกต่อไปนานๆ นะคะ<br />
+        เค้าสัญญาว่าเค้าจะดูแลเธออย่างดีเลย 🩷<br /><br />
+
+        เค้ารักเธอนะคะ&nbsp;<span class="highlight">เจ้าหญิงตัวน้อย</span> 👑
+      </p>
+
+      <div class="signature-wrap">
+        <span class="sig-label">ด้วยรัก จาก</span>
+        <span class="sig-name">กังฟูคนหล่อ</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ---- Floating petals ---- */
+  const petalBg = document.getElementById('petalBg');
+  const petalEmojis = ['🌸','🌺','💮','🌷','💗','✿'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (10 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.fontSize = (0.8 + Math.random() * 0.8) + 'rem';
+    petalBg.appendChild(p);
+  }
+
+  /* ---- Heart burst ---- */
+  function burstHearts() {
+    const container = document.getElementById('hearts');
+    container.innerHTML = '';
+    const emojis = ['💕','💗','💖','🩷','💝','✨'];
+    for (let i = 0; i < 14; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart-particle';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      const angle = (Math.random() * 320) - 160;
+      const dist = 60 + Math.random() * 80;
+      h.style.setProperty('--tx0', angle * 0.3 + 'px');
+      h.style.setProperty('--tx1', angle * 0.8 + 'px');
+      h.style.setProperty('--ty1', -dist + 'px');
+      h.style.animationDelay = Math.random() * 0.4 + 's';
+      container.appendChild(h);
+    }
+    container.classList.add('burst');
+  }
+
+  /* ---- Confetti ---- */
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let animFrame;
+
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function spawnConfetti() {
+    const colors = ['#F2668B','#FAD4E0','#F0C674','#C1446A','#FDE8F0','#fff'];
+    for (let i = 0; i < 160; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -10,
+        w: 6 + Math.random() * 8,
+        h: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 3,
+        vy: 2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 6,
+        life: 1
+      });
+    }
+  }
+
+  function tickConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.life > 0.01);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotSpeed;
+      p.vy += 0.05;
+      if (p.y > canvas.height + 20) p.life = 0;
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    if (particles.length > 0) {
+      animFrame = requestAnimationFrame(tickConfetti);
+    } else {
+      canvas.classList.remove('active');
+    }
+  }
+
+  function launchConfetti() {
+    canvas.classList.add('active');
+    spawnConfetti();
+    setTimeout(spawnConfetti, 400);
+    setTimeout(spawnConfetti, 800);
+    cancelAnimationFrame(animFrame);
+    tickConfetti();
+  }
+
+  /* ---- Main open logic ---- */
+  let opened = false;
+
+  function openGift() {
+    if (opened) return;
+    opened = true;
+
+    const wrap = document.getElementById('giftWrap');
+    const stage = document.getElementById('gift-stage');
+    const card  = document.getElementById('message-card');
+
+    // Shake hint away
+    stage.querySelector('.hint-text').style.opacity = '0';
+
+    // Open lid
+    wrap.classList.add('opened');
+
+    // Burst hearts
+    setTimeout(burstHearts, 400);
+
+    // Confetti
+    setTimeout(launchConfetti, 500);
+
+    // Fade out gift, show card
+    setTimeout(() => {
+      stage.style.transition = 'opacity 0.5s';
+      stage.style.opacity = '0';
+      stage.style.pointerEvents = 'none';
+    }, 1000);
+
+    setTimeout(() => {
+      stage.style.display = 'none';
+      card.style.display = 'flex';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          card.classList.add('shown');
+        });
+      });
+    }, 1500);
+
+    setTimeout(() => { card.classList.add('visible'); }, 1501);
+  }
+</script>
+</body>
+</html>
